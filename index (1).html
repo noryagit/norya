@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NORYA — Do zero à startup real.</title>
+<meta name="description" content="Comunidade de founders, ferramentas estruturadas e IA estratégica. A plataforma para transformar sua ideia em uma startup real.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;700;800&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --black:       #080810;
+  --black2:      #0d0d1a;
+  --black3:      #12121f;
+  --blue:        #2B5FE8;
+  --blue-bright: #4B7BFF;
+  --blue-glow:   rgba(43,95,232,0.35);
+  --blue-dim:    rgba(43,95,232,0.12);
+  --white:       #FFFFFF;
+  --white2:      #E8E8F0;
+  --muted:       #4a4a6a;
+  --muted2:      #8888aa;
+  --border:      rgba(43,95,232,0.2);
+  --border2:     rgba(255,255,255,0.06);
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--black);
+  color: var(--white);
+  font-family: 'Outfit', sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+@media (pointer: fine) { body { cursor: none; } }
+
+/* ── CURSOR (desktop only) ── */
+.cursor, .cursor-ring { display: none; }
+@media (pointer: fine) {
+  .cursor {
+    display: block; position: fixed; width: 9px; height: 9px; border-radius: 50%;
+    background: var(--blue); pointer-events: none; z-index: 9999;
+    transform: translate(-50%,-50%); mix-blend-mode: screen;
+  }
+  .cursor-ring {
+    display: block; position: fixed; width: 30px; height: 30px; border-radius: 50%;
+    border: 1px solid rgba(43,95,232,0.55); pointer-events: none; z-index: 9998;
+    transform: translate(-50%,-50%); transition: all 0.12s ease;
+  }
+}
+
+/* ── NOISE ── */
+body::before {
+  content: ''; position: fixed; inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none; z-index: 0; opacity: 0.3;
+}
+
+/* ── NAV ── */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 1rem 4rem;
+  background: rgba(8,8,16,0.9);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border-bottom: 1px solid var(--border2);
+}
+.nav-logo {
+  font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.4rem;
+  letter-spacing: 1px; color: var(--white); text-decoration: none;
+}
+.nav-logo .dot { color: var(--blue); }
+.nav-links { display: flex; gap: 2rem; }
+.nav-links a {
+  font-size: 0.85rem; color: var(--muted2); text-decoration: none;
+  font-weight: 400; transition: color 0.2s; letter-spacing: 0.3px;
+}
+.nav-links a:hover { color: var(--white); }
+.nav-cta {
+  background: var(--blue); color: #fff;
+  border: none; padding: 0.6rem 1.4rem;
+  font-family: 'Outfit', sans-serif; font-weight: 600; font-size: 0.85rem;
+  border-radius: 8px; cursor: pointer; transition: all 0.2s;
+  box-shadow: 0 0 20px var(--blue-glow); white-space: nowrap;
+}
+.nav-cta:hover { background: var(--blue-bright); transform: translateY(-1px); }
+
+/* mobile hamburger */
+.nav-hamburger {
+  display: none; flex-direction: column; gap: 5px;
+  background: none; border: none; cursor: pointer; padding: 4px;
+}
+.nav-hamburger span {
+  display: block; width: 22px; height: 2px;
+  background: var(--white2); border-radius: 2px; transition: all 0.3s;
+}
+
+/* mobile menu */
+.nav-mobile {
+  display: none; position: fixed; top: 60px; left: 0; right: 0;
+  background: rgba(8,8,16,0.98); backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border-bottom: 1px solid var(--border2);
+  padding: 1.5rem 2rem; flex-direction: column; gap: 1.25rem;
+  z-index: 99;
+}
+.nav-mobile.open { display: flex; }
+.nav-mobile a {
+  font-size: 1rem; color: var(--white2); text-decoration: none;
+  font-weight: 500; padding: 0.5rem 0; border-bottom: 1px solid var(--border2);
+}
+.nav-mobile .nav-mobile-cta {
+  background: var(--blue); color: #fff; text-align: center;
+  padding: 0.8rem 1rem; border-radius: 8px; font-weight: 600;
+  border-bottom: none; margin-top: 0.5rem;
+}
+
+/* ── HERO ── */
+.hero {
+  min-height: 100vh; display: flex; flex-direction: column;
+  justify-content: center; padding: 7rem 4rem 5rem;
+  position: relative; overflow: hidden;
+}
+.hero-orb1 {
+  position: absolute; width: 600px; height: 600px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(43,95,232,0.18) 0%, transparent 65%);
+  top: -100px; right: -120px; pointer-events: none;
+  animation: float 9s ease-in-out infinite;
+}
+.hero-orb2 {
+  position: absolute; width: 350px; height: 350px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(43,95,232,0.08) 0%, transparent 65%);
+  bottom: 60px; left: 2%; pointer-events: none;
+  animation: float 12s ease-in-out infinite reverse;
+}
+.hero-geo {
+  position: absolute; right: 5%; top: 50%; transform: translateY(-50%);
+  width: 300px; height: 300px; opacity: 0.07; pointer-events: none;
+}
+@keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-20px)} }
+
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 8px; width: fit-content;
+  background: rgba(43,95,232,0.1); border: 1px solid rgba(43,95,232,0.3);
+  padding: 0.4rem 1rem; border-radius: 99px; margin-bottom: 1.75rem;
+  font-size: 0.75rem; font-weight: 500; color: var(--blue-bright); letter-spacing: 0.5px;
+  animation: fadeUp 0.6s ease both;
+}
+.badge-dot {
+  width: 6px; height: 6px; border-radius: 50%; background: var(--blue);
+  animation: pulse 2s infinite; flex-shrink: 0;
+}
+@keyframes pulse { 0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(43,95,232,0.5)} 50%{opacity:0.7;box-shadow:0 0 0 7px rgba(43,95,232,0)} }
+
+.hero-title {
+  font-family: 'Syne', sans-serif; font-weight: 800;
+  font-size: clamp(2.8rem, 7vw, 6rem);
+  line-height: 1.0; letter-spacing: -2px;
+  margin-bottom: 1.5rem; max-width: 820px;
+  animation: fadeUp 0.6s 0.1s ease both;
+}
+.hero-title .blue { color: var(--blue-bright); }
+
+.hero-sub {
+  font-size: 1.05rem; color: var(--muted2); line-height: 1.75;
+  max-width: 520px; margin-bottom: 2rem; font-weight: 300;
+  animation: fadeUp 0.6s 0.2s ease both;
+}
+
+.hero-actions {
+  display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;
+  animation: fadeUp 0.6s 0.3s ease both;
+}
+.btn-main {
+  background: var(--blue); color: #fff;
+  border: none; padding: 0.9rem 1.75rem;
+  font-family: 'Outfit', sans-serif; font-weight: 600; font-size: 0.95rem;
+  border-radius: 8px; cursor: pointer; transition: all 0.25s;
+  box-shadow: 0 0 28px var(--blue-glow);
+}
+.btn-main:hover { transform: translateY(-2px); background: var(--blue-bright); }
+.btn-ghost {
+  background: transparent; color: var(--muted2);
+  border: 1px solid var(--border); padding: 0.9rem 1.75rem;
+  font-family: 'Outfit', sans-serif; font-weight: 400; font-size: 0.95rem;
+  border-radius: 8px; cursor: pointer; transition: all 0.25s;
+}
+.btn-ghost:hover { border-color: var(--blue); color: var(--white); }
+
+.hero-metrics {
+  display: flex; gap: 2.5rem; margin-top: 3.5rem; padding-top: 2rem;
+  border-top: 1px solid var(--border2); flex-wrap: wrap;
+  animation: fadeUp 0.6s 0.4s ease both;
+}
+.metric-num {
+  font-family: 'Syne', sans-serif; font-weight: 800; font-size: 2rem;
+  color: var(--white); line-height: 1;
+}
+.metric-num span { color: var(--blue-bright); }
+.metric-label { font-size: 0.72rem; color: var(--muted); margin-top: 4px; letter-spacing: 0.5px; text-transform: uppercase; }
+
+@keyframes fadeUp { from{opacity:0;transform:translateY(24px)} to{opacity:1;transform:translateY(0)} }
+
+/* ── MARQUEE ── */
+.marquee-wrap {
+  padding: 1.25rem 0; overflow: hidden; background: var(--black2);
+  border-top: 1px solid var(--border2); border-bottom: 1px solid var(--border2);
+}
+.marquee-track {
+  display: flex; gap: 2.5rem; white-space: nowrap;
+  animation: marquee 28s linear infinite;
+}
+.marquee-item {
+  font-size: 0.7rem; font-weight: 600; letter-spacing: 2.5px;
+  text-transform: uppercase; color: var(--muted); flex-shrink: 0;
+  display: flex; align-items: center; gap: 0.75rem;
+}
+.marquee-item::after { content: '·'; color: var(--blue); }
+@keyframes marquee { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+
+/* ── SECTIONS ── */
+section { padding: 5rem 4rem; position: relative; }
+
+.s-label {
+  font-size: 0.68rem; font-weight: 700; letter-spacing: 3px;
+  text-transform: uppercase; color: var(--blue-bright);
+  margin-bottom: 1rem; display: flex; align-items: center; gap: 10px;
+}
+.s-label::before { content: ''; width: 20px; height: 1px; background: var(--blue); flex-shrink: 0; }
+.s-title {
+  font-family: 'Syne', sans-serif; font-weight: 800;
+  font-size: clamp(1.8rem, 4vw, 3rem);
+  line-height: 1.1; letter-spacing: -1px; margin-bottom: 1rem;
+}
+.s-sub { color: var(--muted2); font-size: 1rem; line-height: 1.75; max-width: 500px; font-weight: 300; }
+
+/* ── PROBLEMA ── */
+.problem-bg { background: var(--black2); }
+.problems { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1px; margin-top: 3rem; }
+.problem-item {
+  background: var(--black3); padding: 2.25rem 1.75rem;
+  transition: background 0.3s; position: relative; overflow: hidden;
+}
+.problem-item::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--blue), transparent);
+  opacity: 0; transition: opacity 0.3s;
+}
+.problem-item:hover { background: rgba(43,95,232,0.06); }
+.problem-item:hover::before { opacity: 1; }
+.p-num {
+  font-family: 'Syne', sans-serif; font-size: 2.8rem; font-weight: 800;
+  color: rgba(43,95,232,0.15); line-height: 1; margin-bottom: 1rem;
+}
+.p-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1.05rem; margin-bottom: 0.5rem; }
+.p-desc { font-size: 0.875rem; color: var(--muted2); line-height: 1.65; }
+
+/* ── PILLARS ── */
+.pillars-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; margin-top: 3rem; }
+.pillar {
+  background: var(--black2); border: 1px solid var(--border);
+  border-radius: 16px; padding: 2.25rem;
+  transition: all 0.3s; position: relative; overflow: hidden;
+}
+.pillar::after {
+  content: ''; position: absolute; inset: 0; border-radius: 16px;
+  background: radial-gradient(circle at 50% 0%, rgba(43,95,232,0.1), transparent 70%);
+  opacity: 0; transition: opacity 0.3s; pointer-events: none;
+}
+.pillar:hover { border-color: var(--blue); transform: translateY(-4px); box-shadow: 0 20px 60px rgba(43,95,232,0.15); }
+.pillar:hover::after { opacity: 1; }
+.pillar-tag {
+  display: inline-block; font-size: 0.63rem; font-weight: 700; letter-spacing: 2px;
+  text-transform: uppercase; color: var(--blue-bright);
+  background: var(--blue-dim); border: 1px solid rgba(43,95,232,0.25);
+  padding: 3px 10px; border-radius: 4px; margin-bottom: 1.25rem;
+}
+.pillar-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1.25rem; margin-bottom: 0.75rem; }
+.pillar-desc { font-size: 0.875rem; color: var(--muted2); line-height: 1.65; margin-bottom: 1.5rem; }
+.pillar-list { list-style: none; display: flex; flex-direction: column; gap: 0.55rem; }
+.pillar-list li {
+  font-size: 0.82rem; color: var(--muted2);
+  display: flex; align-items: flex-start; gap: 10px; line-height: 1.4;
+}
+.pillar-list li::before {
+  content: ''; width: 5px; height: 5px; border-radius: 50%;
+  background: var(--blue); flex-shrink: 0; margin-top: 6px;
+}
+
+/* ── BUILDER STEPS ── */
+.builder-bg { background: var(--black2); }
+.builder-steps { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 2.5rem; max-width: 900px; }
+.b-step {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--black3); border: 1px solid var(--border2);
+  border-radius: 99px; padding: 0.55rem 1.1rem;
+  font-size: 0.8rem; font-weight: 500; color: var(--muted2);
+  transition: all 0.25s; cursor: default;
+}
+.b-step:hover, .b-step.active {
+  border-color: var(--blue); color: var(--white); background: var(--blue-dim);
+}
+.b-step-num {
+  width: 18px; height: 18px; border-radius: 50%; background: rgba(43,95,232,0.2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.6rem; font-weight: 700; color: var(--blue-bright); flex-shrink: 0;
+}
+.b-step.active .b-step-num { background: var(--blue); color: #fff; }
+
+.builder-detail { margin-top: 2.5rem; display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; max-width: 900px; }
+.b-detail-card {
+  background: var(--black3); border: 1px solid var(--border);
+  border-radius: 12px; padding: 1.5rem;
+}
+.b-detail-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.92rem; margin-bottom: 0.5rem; }
+.b-detail-desc { font-size: 0.82rem; color: var(--muted2); line-height: 1.6; }
+
+/* ── DIFF TABLE ── */
+.diff-table { width: 100%; max-width: 800px; margin-top: 3rem; border-collapse: collapse; }
+.diff-table th {
+  font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.78rem;
+  letter-spacing: 1px; text-transform: uppercase; padding: 1rem 1.25rem;
+  text-align: left; border-bottom: 1px solid var(--border);
+}
+.diff-table th:first-child { color: var(--muted); }
+.diff-table th:last-child { color: var(--blue-bright); }
+.diff-table td { padding: 0.9rem 1.25rem; font-size: 0.875rem; border-bottom: 1px solid var(--border2); }
+.diff-table td:first-child { color: var(--muted); }
+.diff-table td:last-child { color: var(--white2); display: flex; align-items: center; gap: 8px; }
+.diff-table td:last-child::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: var(--blue); flex-shrink: 0; }
+.diff-table tr:hover td { background: rgba(43,95,232,0.04); }
+
+/* ── PROFILES ── */
+.profiles-bg { background: var(--black2); }
+.profiles-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.25rem; margin-top: 2.5rem; }
+.profile-card {
+  background: var(--black3); border: 1px solid var(--border2);
+  border-radius: 14px; padding: 1.5rem;
+  transition: all 0.3s;
+}
+.profile-card:hover { border-color: rgba(43,95,232,0.4); transform: translateY(-3px); box-shadow: 0 12px 40px rgba(43,95,232,0.1); }
+.profile-card::before { content: attr(data-icon); font-size: 1.75rem; display: block; margin-bottom: 0.9rem; line-height: 1; }
+.profile-name { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.9rem; margin-bottom: 0.4rem; }
+.profile-pain { font-size: 0.8rem; color: var(--muted2); line-height: 1.55; margin-bottom: 0.9rem; }
+.profile-solve {
+  font-size: 0.7rem; font-weight: 600; letter-spacing: 0.4px;
+  color: var(--blue-bright); background: var(--blue-dim);
+  border: 1px solid rgba(43,95,232,0.2); padding: 3px 10px; border-radius: 4px; display: inline-block;
+}
+
+/* ── TEAM ── */
+.team-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.5rem; margin-top: 2.5rem; }
+.team-card {
+  background: var(--black2); border: 1px solid var(--border);
+  border-radius: 14px; padding: 1.75rem; transition: all 0.3s;
+}
+.team-card:hover { border-color: var(--blue); box-shadow: 0 0 40px rgba(43,95,232,0.1); }
+.team-av {
+  width: 52px; height: 52px; border-radius: 12px;
+  background: var(--blue-dim); border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1rem;
+  color: var(--blue-bright); margin-bottom: 1rem; flex-shrink: 0;
+}
+.team-name { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1rem; margin-bottom: 0.2rem; }
+.team-role { font-size: 0.76rem; color: var(--blue-bright); font-weight: 500; margin-bottom: 0.75rem; }
+.team-bio { font-size: 0.82rem; color: var(--muted2); line-height: 1.65; margin-bottom: 1rem; }
+.team-links { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+.team-link {
+  font-size: 0.7rem; font-weight: 600; letter-spacing: 0.3px;
+  color: var(--muted2); background: var(--black3);
+  border: 1px solid var(--border2); padding: 4px 10px; border-radius: 4px;
+  text-decoration: none; transition: all 0.2s;
+}
+.team-link:hover { color: var(--white); border-color: var(--blue); background: var(--blue-dim); }
+
+/* ── CTA ── */
+.cta-section {
+  text-align: center; padding: 7rem 4rem;
+  position: relative; overflow: hidden; background: var(--black2);
+}
+.cta-orb {
+  position: absolute; width: 600px; height: 600px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(43,95,232,0.1) 0%, transparent 65%);
+  top: 50%; left: 50%; transform: translate(-50%,-50%); pointer-events: none;
+}
+.cta-title {
+  font-family: 'Syne', sans-serif; font-weight: 800;
+  font-size: clamp(2.2rem, 5vw, 3.8rem);
+  letter-spacing: -2px; line-height: 1.05;
+  margin-bottom: 1rem; position: relative;
+}
+.cta-title .blue { color: var(--blue-bright); }
+.cta-sub { font-size: 0.98rem; color: var(--muted2); max-width: 460px; margin: 0 auto 2.5rem; line-height: 1.7; font-weight: 300; }
+
+/* ── FORM ── */
+.waitlist-form { max-width: 500px; margin: 0 auto; position: relative; }
+.form-group { display: flex; flex-direction: column; gap: 0.7rem; width: 100%; }
+.form-row { display: flex; gap: 0.7rem; width: 100%; }
+.wl-input {
+  background: var(--black3); border: 1px solid var(--border);
+  color: var(--white); padding: 0.85rem 1.1rem;
+  border-radius: 8px; font-family: 'Outfit', sans-serif; font-size: 0.9rem;
+  flex: 1; outline: none; transition: border-color 0.2s; width: 100%;
+}
+.wl-input:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(43,95,232,0.12); }
+.wl-input::placeholder { color: var(--muted); }
+.wl-select {
+  background: var(--black3); border: 1px solid var(--border);
+  color: var(--muted2); padding: 0.85rem 1.1rem;
+  border-radius: 8px; font-family: 'Outfit', sans-serif; font-size: 0.9rem;
+  width: 100%; outline: none; transition: border-color 0.2s; cursor: pointer; appearance: none;
+}
+.wl-select:focus { border-color: var(--blue); }
+.wl-btn {
+  background: var(--blue); color: #fff; border: none;
+  padding: 0.9rem 2rem; width: 100%;
+  font-family: 'Outfit', sans-serif; font-weight: 700; font-size: 0.9rem;
+  border-radius: 8px; cursor: pointer; transition: all 0.25s;
+  box-shadow: 0 0 28px var(--blue-glow);
+}
+.wl-btn:hover { transform: translateY(-2px); background: var(--blue-bright); }
+.wl-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+.form-success {
+  display: none; flex-direction: column; align-items: center; gap: 0.5rem; color: var(--blue-bright);
+}
+.success-icon {
+  width: 56px; height: 56px; border-radius: 50%; border: 2px solid var(--blue);
+  display: flex; align-items: center; justify-content: center; font-size: 1.5rem;
+  margin-bottom: 0.5rem; animation: scaleIn 0.4s ease;
+}
+@keyframes scaleIn { from{transform:scale(0)} to{transform:scale(1)} }
+.success-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1.2rem; color: var(--white); }
+.success-sub { font-size: 0.875rem; color: var(--muted2); }
+
+.cta-trust {
+  display: flex; align-items: center; justify-content: center;
+  gap: 1.25rem; margin-top: 1.5rem; flex-wrap: wrap;
+}
+.trust-item { font-size: 0.72rem; color: var(--muted); display: flex; align-items: center; gap: 5px; }
+.trust-item::before { content: '✓'; color: var(--blue); font-size: 0.62rem; }
+
+/* ── FOOTER ── */
+footer {
+  padding: 2rem 4rem; border-top: 1px solid var(--border2);
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1.25rem;
+}
+.footer-logo { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.1rem; letter-spacing: 1px; }
+.footer-logo .dot { color: var(--blue); }
+.footer-links { display: flex; gap: 1.75rem; flex-wrap: wrap; }
+.footer-links a { font-size: 0.78rem; color: var(--muted); text-decoration: none; transition: color 0.2s; }
+.footer-links a:hover { color: var(--muted2); }
+.footer-copy { font-size: 0.72rem; color: #2a2a45; }
+
+/* ── REVEAL ── */
+.reveal { opacity: 0; transform: translateY(28px); transition: all 0.7s cubic-bezier(0.16,1,0.3,1); }
+.reveal.visible { opacity: 1; transform: translateY(0); }
+
+/* ────────────────────────────────────
+   MOBILE RESPONSIVE
+──────────────────────────────────── */
+@media (max-width: 900px) {
+  nav { padding: 1rem 1.5rem; }
+  .nav-links { display: none; }
+  .nav-cta { display: none; }
+  .nav-hamburger { display: flex; }
+}
+
+@media (max-width: 768px) {
+  /* hero */
+  .hero { padding: 6rem 1.5rem 3.5rem; min-height: 100svh; }
+  .hero-orb1 { width: 300px; height: 300px; top: -60px; right: -80px; }
+  .hero-orb2 { display: none; }
+  .hero-geo { display: none; }
+  .hero-title { font-size: clamp(2.4rem, 9vw, 3.2rem); letter-spacing: -1.5px; }
+  .hero-sub { font-size: 1rem; }
+  .hero-actions { flex-direction: column; align-items: stretch; }
+  .btn-main, .btn-ghost { text-align: center; }
+  .hero-metrics { gap: 1.5rem; margin-top: 2.5rem; padding-top: 1.5rem; }
+  .metric-num { font-size: 1.6rem; }
+
+  /* sections */
+  section { padding: 3.5rem 1.5rem; }
+
+  /* problems */
+  .problems { grid-template-columns: 1fr; gap: 0; }
+
+  /* pillars */
+  .pillars-grid { grid-template-columns: 1fr; }
+
+  /* builder */
+  .builder-steps { gap: 0.5rem; }
+  .b-step { font-size: 0.75rem; padding: 0.5rem 0.9rem; }
+  .builder-detail { grid-template-columns: 1fr; }
+
+  /* diff table — stack on mobile */
+  .diff-table { font-size: 0.8rem; }
+  .diff-table thead { display: none; }
+  .diff-table tr { display: flex; flex-direction: column; border-bottom: 1px solid var(--border2); padding: 0.75rem 0; }
+  .diff-table td { border-bottom: none; padding: 0.25rem 0; font-size: 0.82rem; }
+  .diff-table td:first-child { color: var(--muted); font-size: 0.75rem; }
+  .diff-table td:last-child { display: flex; }
+
+  /* profiles */
+  .profiles-grid { grid-template-columns: 1fr 1fr; }
+
+  /* team */
+  .team-grid { grid-template-columns: 1fr; }
+
+  /* cta */
+  .cta-section { padding: 4rem 1.5rem; }
+  .cta-trust { gap: 0.75rem; }
+
+  /* form */
+  .form-row { flex-direction: column; }
+
+  /* footer */
+  footer { flex-direction: column; text-align: center; padding: 1.75rem 1.5rem; align-items: center; }
+  .footer-links { justify-content: center; gap: 1.25rem; }
+}
+
+@media (max-width: 400px) {
+  .profiles-grid { grid-template-columns: 1fr; }
+  .hero-title { font-size: 2.2rem; }
+}
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="#">NORYA<span class="dot">.</span></a>
+  <div class="nav-links">
+    <a href="#problema">Problema</a>
+    <a href="#pilares">Solução</a>
+    <a href="#para-quem">Para quem</a>
+    <a href="#time">Time</a>
+  </div>
+  <button class="nav-cta" onclick="document.getElementById('email-input').focus(); document.getElementById('email-input').scrollIntoView({behavior:'smooth', block:'center'})">Lista de espera</button>
+  <button class="nav-hamburger" id="hamburger" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- MOBILE NAV -->
+<div class="nav-mobile" id="mobileMenu">
+  <a href="#problema" onclick="closeMobileMenu()">Problema</a>
+  <a href="#pilares" onclick="closeMobileMenu()">Solução</a>
+  <a href="#para-quem" onclick="closeMobileMenu()">Para quem</a>
+  <a href="#time" onclick="closeMobileMenu()">Time</a>
+  <a href="#lista-espera" class="nav-mobile-cta" onclick="closeMobileMenu()">Garantir acesso antecipado</a>
+</div>
+
+<!-- HERO -->
+<section class="hero" id="hero">
+  <div class="hero-orb1"></div>
+  <div class="hero-orb2"></div>
+  <svg class="hero-geo" viewBox="0 0 300 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <polygon points="150,10 290,270 10,270" stroke="#2B5FE8" stroke-width="2" fill="none"/>
+    <polygon points="150,60 245,250 55,250" stroke="#2B5FE8" stroke-width="1.5" fill="none"/>
+    <polygon points="150,110 200,230 100,230" stroke="#2B5FE8" stroke-width="1" fill="none"/>
+    <line x1="150" y1="10" x2="150" y2="270" stroke="#2B5FE8" stroke-width="1"/>
+    <line x1="10" y1="270" x2="245" y2="250" stroke="#2B5FE8" stroke-width="0.8"/>
+    <line x1="290" y1="270" x2="55" y2="250" stroke="#2B5FE8" stroke-width="0.8"/>
+    <rect x="138" y="0" width="24" height="24" fill="#2B5FE8"/>
+  </svg>
+
+  <div class="hero-badge">
+    <div class="badge-dot"></div>
+    Lista de espera aberta — vagas limitadas
+  </div>
+  <h1 class="hero-title">
+    Do zero à<br>
+    <span class="blue">startup</span><br>
+    real.
+  </h1>
+  <p class="hero-sub">
+    Comunidade de founders, ferramentas estruturadas e IA estratégica — juntos pela primeira vez na mesma plataforma.
+  </p>
+  <div class="hero-actions">
+    <button class="btn-main" onclick="document.getElementById('email-input').scrollIntoView({behavior:'smooth', block:'center'}); setTimeout(()=>document.getElementById('email-input').focus(),500)">Garantir meu acesso antecipado</button>
+    <button class="btn-ghost" onclick="document.getElementById('pilares').scrollIntoView({behavior:'smooth'})">Conhecer a plataforma</button>
+  </div>
+  <div class="hero-metrics">
+    <div>
+      <div class="metric-num">3<span>×</span></div>
+      <div class="metric-label">Pilares integrados</div>
+    </div>
+    <div>
+      <div class="metric-num">9</div>
+      <div class="metric-label">Momentos do Builder</div>
+    </div>
+    <div>
+      <div class="metric-num">1</div>
+      <div class="metric-label">Plataforma para founders</div>
+    </div>
+    <div>
+      <div class="metric-num">∞</div>
+      <div class="metric-label">Possibilidades</div>
+    </div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee-track">
+    <span class="marquee-item">Comunidade de Founders</span>
+    <span class="marquee-item">Startup Builder</span>
+    <span class="marquee-item">AI Copilot</span>
+    <span class="marquee-item">Validação de Mercado</span>
+    <span class="marquee-item">Matching de Cofounders</span>
+    <span class="marquee-item">Os 9 Momentos</span>
+    <span class="marquee-item">Índice de Maturidade</span>
+    <span class="marquee-item">Mom Test</span>
+    <span class="marquee-item">Innovation Hub</span>
+    <span class="marquee-item">Comunidade de Founders</span>
+    <span class="marquee-item">Startup Builder</span>
+    <span class="marquee-item">AI Copilot</span>
+    <span class="marquee-item">Validação de Mercado</span>
+    <span class="marquee-item">Matching de Cofounders</span>
+    <span class="marquee-item">Os 9 Momentos</span>
+    <span class="marquee-item">Índice de Maturidade</span>
+    <span class="marquee-item">Mom Test</span>
+    <span class="marquee-item">Innovation Hub</span>
+  </div>
+</div>
+
+<!-- PROBLEMA -->
+<section id="problema" class="problem-bg">
+  <div class="s-label reveal">O problema</div>
+  <h2 class="s-title reveal">Quem quer criar uma startup<br>enfrenta três barreiras reais</h2>
+  <div class="problems reveal">
+    <div class="problem-item">
+      <div class="p-num">01</div>
+      <div class="p-title">Falta de estrutura</div>
+      <div class="p-desc">Existe muito conteúdo — livros, cursos, podcasts. Mas pouca execução guiada. Saber o que é Lean Startup não é o mesmo que aplicar com consistência.</div>
+    </div>
+    <div class="problem-item">
+      <div class="p-num">02</div>
+      <div class="p-title">Difícil achar cofounders</div>
+      <div class="p-desc">Encontrar um dev, designer ou alguém de vendas confiável para construir junto é um dos maiores obstáculos reais de qualquer founder no início.</div>
+    </div>
+    <div class="problem-item">
+      <div class="p-num">03</div>
+      <div class="p-title">Orientação estratégica cara</div>
+      <div class="p-desc">Mentores experientes são raros e inacessíveis. A maioria dos founders toma as decisões mais importantes da vida sem nenhum suporte qualificado.</div>
+    </div>
+  </div>
+</section>
+
+<!-- PILARES -->
+<section id="pilares">
+  <div class="s-label reveal">A solução</div>
+  <h2 class="s-title reveal">Três pilares. Uma plataforma.</h2>
+  <p class="s-sub reveal">A NORYA resolve as três barreiras ao mesmo tempo — não como ferramentas separadas, mas como um sistema integrado pensado para founders.</p>
+  <div class="pillars-grid reveal">
+    <div class="pillar">
+      <div class="pillar-tag">01 — Comunidade</div>
+      <div class="pillar-title">Rede de founders</div>
+      <div class="pillar-desc">Um clube profissional focado em quem está construindo algo real. Não é LinkedIn genérico — é conexão com propósito, contexto e intenção declarada.</div>
+      <ul class="pillar-list">
+        <li>Perfil de founder com habilidades e intenção</li>
+        <li>Salas temáticas com curadoria editorial diária</li>
+        <li>DMs com contexto — não "oi, tudo bem?"</li>
+        <li>Eventos digitais e presenciais exclusivos</li>
+        <li>Benefícios de parceiros para membros</li>
+      </ul>
+    </div>
+    <div class="pillar">
+      <div class="pillar-tag">02 — Startup Builder</div>
+      <div class="pillar-title">Os 9 Momentos</div>
+      <div class="pillar-desc">Um workspace guiado do problema ao investimento. Cada Momento tem objetivo, framework e critério de avanço — você executa, não apenas aprende.</div>
+      <ul class="pillar-list">
+        <li>9 Momentos: do problema ao investimento</li>
+        <li>Frameworks de YC, Lean Startup, Mom Test</li>
+        <li>Índice de Maturidade NORYA (IMN 0–100)</li>
+        <li>Visualize — identidade visual da sua startup</li>
+        <li>Projeto Conjunto com cofounders</li>
+      </ul>
+    </div>
+    <div class="pillar">
+      <div class="pillar-tag">03 — AI Copilot</div>
+      <div class="pillar-title">Mentor com IA</div>
+      <div class="pillar-desc">Uma IA que conhece sua startup inteira e questiona com você — não valida suposições vazias. É o copiloto que faz as perguntas que você não está fazendo.</div>
+      <ul class="pillar-list">
+        <li>Contexto acumulado de todos os Momentos</li>
+        <li>Questiona e detecta contradições</li>
+        <li>Análise de mercado e concorrentes</li>
+        <li>Geração do DNA visual da startup</li>
+        <li>Copiloto de decisão sob demanda</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- BUILDER STEPS -->
+<section class="builder-bg">
+  <div class="s-label reveal">Startup Builder</div>
+  <h2 class="s-title reveal">Do problema ao investimento.<br>Momento a momento.</h2>
+  <div class="builder-steps reveal">
+    <div class="b-step active"><div class="b-step-num">1</div>O Problema</div>
+    <div class="b-step"><div class="b-step-num">2</div>A Persona</div>
+    <div class="b-step"><div class="b-step-num">3</div>As Conversas</div>
+    <div class="b-step"><div class="b-step-num">4</div>Solução Atual</div>
+    <div class="b-step"><div class="b-step-num">5</div>Prova de Conceito</div>
+    <div class="b-step"><div class="b-step-num">6</div>Demanda Real</div>
+    <div class="b-step"><div class="b-step-num">7</div>Construção</div>
+    <div class="b-step"><div class="b-step-num">8</div>Retenção</div>
+    <div class="b-step"><div class="b-step-num">9</div>Investimento</div>
+  </div>
+  <div class="builder-detail reveal">
+    <div class="b-detail-card">
+      <div class="b-detail-title">Frameworks embutidos</div>
+      <div class="b-detail-desc">Cada Momento usa os melhores frameworks do mundo: Value Proposition Canvas, Mom Test, Business Model Generation e metodologias do Y Combinator.</div>
+    </div>
+    <div class="b-detail-card">
+      <div class="b-detail-title">IA questionando em cada Momento</div>
+      <div class="b-detail-desc">O AI Copilot analisa suas respostas em tempo real, detecta inconsistências e faz as perguntas que você não está fazendo sozinho.</div>
+    </div>
+  </div>
+</section>
+
+<!-- DIFERENCIAL -->
+<section>
+  <div class="s-label reveal">Diferencial</div>
+  <h2 class="s-title reveal">O que existe vs. NORYA</h2>
+  <table class="diff-table reveal">
+    <thead>
+      <tr>
+        <th>O que existe hoje</th>
+        <th>NORYA resolve com</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>Cursos ensinam, ninguém executa junto</td><td>Execução guiada pelos 9 Momentos</td></tr>
+      <tr><td>LinkedIn é rede genérica, não de founders</td><td>Comunidade focada 100% em founders</td></tr>
+      <tr><td>ChatGPT não conhece sua startup</td><td>IA com contexto completo do seu projeto</td></tr>
+      <tr><td>Aceleradoras são exclusivas e caras</td><td>Acessível para qualquer founder</td></tr>
+      <tr><td>Tudo separado em ferramentas diferentes</td><td>Comunidade + Builder + IA em um lugar</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- PARA QUEM -->
+<section id="para-quem" class="profiles-bg">
+  <div class="s-label reveal">Para quem é</div>
+  <h2 class="s-title reveal">Se você se vê aqui,<br>a NORYA foi feita pra você</h2>
+  <div class="profiles-grid reveal">
+    <div class="profile-card" data-icon="🎓">
+      <div class="profile-name">Estudante com ideia</div>
+      <div class="profile-pain">Tem a ideia há meses mas não sabe por onde começar a estruturar de verdade.</div>
+      <span class="profile-solve">Usar o Builder</span>
+    </div>
+    <div class="profile-card" data-icon="💼">
+      <div class="profile-name">Profissional que quer empreender</div>
+      <div class="profile-pain">Quer sair do emprego mas precisa de estrutura, clareza e as pessoas certas ao lado.</div>
+      <span class="profile-solve">Estrutura + AI Copilot</span>
+    </div>
+    <div class="profile-card" data-icon="🚀">
+      <div class="profile-name">Founder em estágio MVP</div>
+      <div class="profile-pain">Já tem algo rodando mas falta feedback real e cofounders para escalar.</div>
+      <span class="profile-solve">Comunidade</span>
+    </div>
+    <div class="profile-card" data-icon="⚙️">
+      <div class="profile-name">Dev buscando projeto</div>
+      <div class="profile-pain">Tem habilidade técnica mas quer um founder com visão para construir junto.</div>
+      <span class="profile-solve">Matching de cofounders</span>
+    </div>
+  </div>
+</section>
+
+<!-- TEAM -->
+<section id="time">
+  <div class="s-label reveal">Os fundadores</div>
+  <h2 class="s-title reveal">Quem está construindo a NORYA</h2>
+  <div class="team-grid reveal">
+
+    <div class="team-card">
+      <div class="team-av">AG</div>
+      <div class="team-name">Arthur Gimenez</div>
+      <div class="team-role">Founder — Produto & Estratégia</div>
+      <div class="team-bio">Estudante de Administração com foco em SaaS, startups e venture capital. Está construindo a plataforma que ele mesmo precisava quando teve sua primeira ideia — e não encontrou nada que ajudasse de verdade a sair do zero.</div>
+      <div class="team-links">
+        <a href="https://www.linkedin.com/in/arthur-gimenez-da-cruz-6a41a1226" target="_blank" class="team-link">LinkedIn</a>
+      </div>
+    </div>
+
+    <div class="team-card">
+      <div class="team-av">JY</div>
+      <div class="team-name">João Yamanaka</div>
+      <div class="team-role">Co-founder — Operações</div>
+      <div class="team-bio">Responsável por toda a estrutura operacional da NORYA — processos, parcerias e execução do dia a dia. É quem garante que o produto chegue aos founders certos, na hora certa, com a qualidade que a plataforma exige.</div>
+      <div class="team-links">
+        <a href="https://www.linkedin.com/in/joao-yamanaka-941a0b278" target="_blank" class="team-link">LinkedIn</a>
+      </div>
+    </div>
+
+    <div class="team-card">
+      <div class="team-av">GG</div>
+      <div class="team-name">Gustavo Guimarães</div>
+      <div class="team-role">Co-founder — Tecnologia & IA</div>
+      <div class="team-bio">Desenvolvedor com foco em inteligência artificial e tecnologias de vanguarda. Para ele, desenvolver vai muito além de escrever código — é projetar arquiteturas e resolver problemas complexos explorando a interseção entre LLMs e hardware de alta performance.</div>
+      <div class="team-links">
+        <a href="https://www.linkedin.com/in/gustavoguimarãesrodrigues/" target="_blank" class="team-link">LinkedIn</a>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- CTA FINAL -->
+<section class="cta-section" id="lista-espera">
+  <div class="cta-orb"></div>
+  <h2 class="cta-title reveal">Sua startup<br>começa <span class="blue">aqui.</span></h2>
+  <p class="cta-sub reveal">Seja um dos primeiros founders na plataforma. Acesso antecipado com condições exclusivas para quem entra agora.</p>
+
+  <div id="form-container" class="reveal">
+    <form class="waitlist-form" id="waitlist-form" onsubmit="handleSubmit(event)">
+      <div class="form-group">
+        <div class="form-row">
+          <input type="text" name="name" id="name-input" class="wl-input" placeholder="Seu nome" required />
+          <input type="email" name="email" id="email-input" class="wl-input" placeholder="Seu melhor email" required />
+        </div>
+        <select name="profile" class="wl-select" required>
+          <option value="" disabled selected>Qual é o seu perfil?</option>
+          <option value="estudante">Estudante com ideia</option>
+          <option value="profissional">Profissional querendo empreender</option>
+          <option value="founder-mvp">Founder em estágio MVP</option>
+          <option value="dev">Dev buscando projeto</option>
+          <option value="outro">Outro</option>
+        </select>
+        <button type="submit" class="wl-btn" id="submit-btn">Garantir meu acesso antecipado →</button>
+      </div>
+    </form>
+    <div class="form-success" id="form-success">
+      <div class="success-icon">✓</div>
+      <div class="success-title">Você está na lista!</div>
+      <div class="success-sub">Entraremos em contato em breve pelo email informado.</div>
+    </div>
+  </div>
+
+  <div class="cta-trust reveal">
+    <span class="trust-item">Sem spam</span>
+    <span class="trust-item">Cancele quando quiser</span>
+    <span class="trust-item">Acesso antecipado exclusivo</span>
+    <span class="trust-item">Condições especiais de lançamento</span>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">NORYA<span class="dot">.</span></div>
+  <div class="footer-links">
+    <a href="https://www.instagram.com/noryaoficial_/" target="_blank">Instagram</a>
+    <a href="https://www.linkedin.com/company/noriaoficial/" target="_blank">LinkedIn</a>
+    <a href="/cdn-cgi/l/email-protection#e68889949f878e9384a6818b878f8ac885898b">Contato</a>
+    <a href="#">Privacidade</a>
+  </div>
+  <div class="footer-copy">© 2025 NORYA. Todos os direitos reservados.</div>
+</footer>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+// ── CURSOR
+const cursor = document.getElementById('cursor');
+const ring   = document.getElementById('cursorRing');
+if (cursor && window.matchMedia('(pointer: fine)').matches) {
+  let mx=0, my=0, rx=0, ry=0;
+  document.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    cursor.style.left = mx+'px'; cursor.style.top = my+'px';
+  });
+  (function animRing() {
+    rx += (mx-rx)*0.12; ry += (my-ry)*0.12;
+    ring.style.left = rx+'px'; ring.style.top = ry+'px';
+    requestAnimationFrame(animRing);
+  })();
+  document.querySelectorAll('button, a, input, select').forEach(el => {
+    el.addEventListener('mouseenter', () => { ring.style.width='46px'; ring.style.height='46px'; ring.style.borderColor='rgba(43,95,232,0.7)'; });
+    el.addEventListener('mouseleave', () => { ring.style.width='30px'; ring.style.height='30px'; ring.style.borderColor='rgba(43,95,232,0.55)'; });
+  });
+}
+
+// ── MOBILE MENU
+const hamburger  = document.getElementById('hamburger');
+const mobileMenu = document.getElementById('mobileMenu');
+hamburger.addEventListener('click', () => {
+  mobileMenu.classList.toggle('open');
+  const spans = hamburger.querySelectorAll('span');
+  if (mobileMenu.classList.contains('open')) {
+    spans[0].style.transform = 'rotate(45deg) translate(5px,5px)';
+    spans[1].style.opacity   = '0';
+    spans[2].style.transform = 'rotate(-45deg) translate(5px,-5px)';
+  } else {
+    spans.forEach(s => { s.style.transform=''; s.style.opacity=''; });
+  }
+});
+function closeMobileMenu() {
+  mobileMenu.classList.remove('open');
+  hamburger.querySelectorAll('span').forEach(s => { s.style.transform=''; s.style.opacity=''; });
+}
+
+// ── SCROLL REVEAL
+const obs = new IntersectionObserver(entries => {
+  entries.forEach((e, i) => {
+    if (e.isIntersecting) setTimeout(() => e.target.classList.add('visible'), i * 80);
+  });
+}, { threshold: 0.08 });
+document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+
+// ── BUILDER STEPS
+document.querySelectorAll('.b-step').forEach(step => {
+  step.addEventListener('click', () => {
+    document.querySelectorAll('.b-step').forEach(s => s.classList.remove('active'));
+    step.classList.add('active');
+  });
+});
+
+// ── FORM SUBMIT — Formspree maqpdqdd
+async function handleSubmit(e) {
+  e.preventDefault();
+  const btn  = document.getElementById('submit-btn');
+  btn.disabled = true;
+  btn.textContent = 'Enviando...';
+
+  const form    = document.getElementById('waitlist-form');
+  const name    = document.getElementById('name-input').value;
+  const email   = document.getElementById('email-input').value;
+  const profile = form.querySelector('select[name="profile"]').value;
+
+  try {
+    const res = await fetch('https://formspree.io/f/maqpdqdd', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({
+        name, email, profile,
+        _subject: `[NORYA] Novo founder na lista de espera: ${name}`,
+        _replyto: email
+      })
+    });
+
+    if (res.ok) {
+      form.style.display = 'none';
+      document.getElementById('form-success').style.display = 'flex';
+    } else {
+      throw new Error('Formspree error');
+    }
+  } catch {
+    const subject = encodeURIComponent(`[NORYA] Acesso Antecipado - ${name}`);
+    const body    = encodeURIComponent(`Nome: ${name}\nEmail: ${email}\nPerfil: ${profile}`);
+    window.location.href = `mailto:noryahub@gmail.com?sub
